@@ -133,6 +133,7 @@ function makeGhost(col, row, color, name, scatter, releaseDelay) {
     mode: inHouse ? 'house' : 'chase',
     releaseTimer: releaseDelay,
     songTimer: 0,
+    lastTile: '',
   };
 }
 
@@ -363,7 +364,7 @@ function updateGhost(g) {
   }
 
   // Fase 4: normaal bewegen (chase / scatter / frightened)
-  const spd = g.mode === 'frightened' ? 1.0 : 1.6;
+  const spd = g.mode === 'frightened' ? 1.2 : 2.0;
   moveGhostOnGrid(g, spd);
 
   // Vitas de zanger: zingt periodiek zijn falsetto 🎤
@@ -382,10 +383,12 @@ function moveGhostOnGrid(g, spd) {
   const tcx = col * TILE + TILE / 2;
   const tcy = row * TILE + TILE / 2 + TOP;
 
-  // Bij tile-centrum: kies nieuwe richting
-  if (Math.abs(g.px - tcx) <= spd + 0.5 && Math.abs(g.py - tcy) <= spd + 0.5) {
+  // Bij tile-centrum: kies nieuwe richting (alleen bij NIEUWE tile om oscillatie te voorkomen)
+  const tileKey = `${col},${row}`;
+  if (g.lastTile !== tileKey && Math.abs(g.px - tcx) <= spd + 0.5 && Math.abs(g.py - tcy) <= spd + 0.5) {
     g.px = tcx; g.py = tcy;
     g.col = col; g.row = row;
+    g.lastTile = tileKey;
     const dir = chooseGhostDir(g, col, row);
     g.dx = dir.dx; g.dy = dir.dy;
   }
@@ -397,14 +400,14 @@ function moveGhostOnGrid(g, spd) {
       ? Math.floor((nx + TILE / 2 - 1) / TILE)
       : Math.floor((nx - TILE / 2 + 1) / TILE);
     if (walkable(lc, row, g.mode)) { g.px = nx; }
-    else { g.px = tcx; g.dx = 0; g.dy = -1; }
+    else { g.px = tcx; g.dx = -g.dx; g.dy = 0; g.lastTile = ''; }
   } else if (g.dy !== 0) {
     const ny = g.py + g.dy * spd;
     const lr = g.dy > 0
       ? Math.floor((ny - TOP + TILE / 2 - 1) / TILE)
       : Math.floor((ny - TOP - TILE / 2 + 1) / TILE);
     if (walkable(col, lr, g.mode)) { g.py = ny; }
-    else { g.py = tcy; g.dy = 0; g.dx = 1; }
+    else { g.py = tcy; g.dy = -g.dy; g.dx = 0; g.lastTile = ''; }
   }
 
   // Tunnel wrap
