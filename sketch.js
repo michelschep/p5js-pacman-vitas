@@ -19,9 +19,9 @@ const C_WALL2  = '#2a4a80';   // lichter navy voor wand-rand
 const TILE = 24;
 const COLS = 21;
 const ROWS = 23;
-const TOP  = 50;          // hoogte scorebalk
+const HUD_H  = 50;          // hoogte scorebalk
 const W    = COLS * TILE; // 504
-const H    = ROWS * TILE + TOP; // 602
+const H    = ROWS * TILE + HUD_H; // 602
 
 // ── Maze tile-types ─────────────────────────────────────────────
 const WALL  = 1;
@@ -104,7 +104,7 @@ function initGame() {
   pac = {
     col: 10, row: 17,
     px: 10 * TILE + TILE / 2,
-    py: 17 * TILE + TILE / 2 + TOP,
+    py: 17 * TILE + TILE / 2 + HUD_H,
     dx: -1, dy: 0,
     ndx: -1, ndy: 0,
     mouthAngle: 0.3,
@@ -127,7 +127,7 @@ function makeGhost(col, row, color, name, scatter, releaseDelay) {
   return {
     col, row,
     px: col * TILE + TILE / 2,
-    py: row * TILE + TILE / 2 + TOP,
+    py: row * TILE + TILE / 2 + HUD_H,
     dx: 0, dy: -1,
     color, name, scatter,
     mode: inHouse ? 'house' : 'chase',
@@ -140,7 +140,7 @@ function makeGhost(col, row, color, name, scatter, releaseDelay) {
 function resetPositions() {
   pac.col = 10; pac.row = 17;
   pac.px = 10 * TILE + TILE / 2;
-  pac.py = 17 * TILE + TILE / 2 + TOP;
+  pac.py = 17 * TILE + TILE / 2 + HUD_H;
   pac.dx = -1; pac.dy = 0;
   pac.ndx = -1; pac.ndy = 0;
 
@@ -154,7 +154,7 @@ function resetPositions() {
     const g = ghosts[i], d = defs[i];
     g.col = d.col; g.row = d.row;
     g.px = d.col * TILE + TILE / 2;
-    g.py = d.row * TILE + TILE / 2 + TOP;
+    g.py = d.row * TILE + TILE / 2 + HUD_H;
     g.dx = 0; g.dy = -1;
     g.mode = d.mode;
     g.releaseTimer = d.delay;
@@ -223,9 +223,9 @@ function updateGame() {
 function updatePacman() {
   const spd = pac.speed;
   const col = constrain(Math.floor(pac.px / TILE), 0, COLS - 1);
-  const row = constrain(Math.floor((pac.py - TOP) / TILE), 0, ROWS - 1);
+  const row = constrain(Math.floor((pac.py - HUD_H) / TILE), 0, ROWS - 1);
   const tcx = col * TILE + TILE / 2;
-  const tcy = row * TILE + TILE / 2 + TOP;
+  const tcy = row * TILE + TILE / 2 + HUD_H;
 
   const nearCX = Math.abs(pac.px - tcx) <= spd + 1;
   const nearCY = Math.abs(pac.py - tcy) <= spd + 1;
@@ -252,8 +252,8 @@ function updatePacman() {
   if (pac.dy !== 0) {
     const ny = pac.py + pac.dy * spd;
     const lr = pac.dy > 0
-      ? Math.floor((ny - TOP + TILE / 2 - 1) / TILE)
-      : Math.floor((ny - TOP - TILE / 2 + 1) / TILE);
+      ? Math.floor((ny - HUD_H + TILE / 2 - 1) / TILE)
+      : Math.floor((ny - HUD_H - TILE / 2 + 1) / TILE);
     if (walkable(col, lr, null)) { pac.py = ny; }
     else { pac.py = tcy; }
   }
@@ -265,7 +265,7 @@ function updatePacman() {
   }
 
   pac.col = constrain(Math.floor(pac.px / TILE), 0, COLS - 1);
-  pac.row = constrain(Math.floor((pac.py - TOP) / TILE), 0, ROWS - 1);
+  pac.row = constrain(Math.floor((pac.py - HUD_H) / TILE), 0, ROWS - 1);
 
   // Mondanimatie
   if (pac.dx !== 0 || pac.dy !== 0) {
@@ -316,7 +316,7 @@ function updateGhost(g) {
     if (g.releaseTimer > 0) {
       g.releaseTimer--;
       // Zachtjes op en neer wiebelen
-      const base = 11 * TILE + TILE / 2 + TOP;
+      const base = 11 * TILE + TILE / 2 + HUD_H;
       g.py = base + Math.sin(frameCount * 0.08 + g.col * 1.5) * 5;
       return;
     }
@@ -327,7 +327,7 @@ function updateGhost(g) {
   // Fase 2: verlaat geestenhuis
   if (g.mode === 'exiting') {
     const tx = 10 * TILE + TILE / 2;
-    const ty =  8 * TILE + TILE / 2 + TOP;
+    const ty =  8 * TILE + TILE / 2 + HUD_H;
     if (Math.abs(g.px - tx) > 1.5) {
       g.px += (g.px < tx ? 1 : -1) * 1.5;
     } else {
@@ -338,14 +338,14 @@ function updateGhost(g) {
       }
     }
     g.col = constrain(Math.floor(g.px / TILE), 0, COLS - 1);
-    g.row = constrain(Math.floor((g.py - TOP) / TILE), 0, ROWS - 1);
+    g.row = constrain(Math.floor((g.py - HUD_H) / TILE), 0, ROWS - 1);
     return;
   }
 
   // Fase 3: terug naar huis (eaten)
   if (g.mode === 'eaten') {
     const tx = 10 * TILE + TILE / 2;
-    const ty =  9 * TILE + TILE / 2 + TOP;
+    const ty =  9 * TILE + TILE / 2 + HUD_H;
     const spd = 3.0;
     const dist = Math.hypot(tx - g.px, ty - g.py);
     if (dist < spd) {
@@ -358,7 +358,7 @@ function updateGhost(g) {
       g.px += Math.cos(angle) * spd;
       g.py += Math.sin(angle) * spd;
       g.col = constrain(Math.floor(g.px / TILE), 0, COLS - 1);
-      g.row = constrain(Math.floor((g.py - TOP) / TILE), 0, ROWS - 1);
+      g.row = constrain(Math.floor((g.py - HUD_H) / TILE), 0, ROWS - 1);
     }
     return;
   }
@@ -379,9 +379,9 @@ function updateGhost(g) {
 
 function moveGhostOnGrid(g, spd) {
   const col = constrain(Math.floor(g.px / TILE), 0, COLS - 1);
-  const row = constrain(Math.floor((g.py - TOP) / TILE), 0, ROWS - 1);
+  const row = constrain(Math.floor((g.py - HUD_H) / TILE), 0, ROWS - 1);
   const tcx = col * TILE + TILE / 2;
-  const tcy = row * TILE + TILE / 2 + TOP;
+  const tcy = row * TILE + TILE / 2 + HUD_H;
 
   // Bij tile-centrum: kies nieuwe richting (alleen bij NIEUWE tile om oscillatie te voorkomen)
   const tileKey = `${col},${row}`;
@@ -404,8 +404,8 @@ function moveGhostOnGrid(g, spd) {
   } else if (g.dy !== 0) {
     const ny = g.py + g.dy * spd;
     const lr = g.dy > 0
-      ? Math.floor((ny - TOP + TILE / 2 - 1) / TILE)
-      : Math.floor((ny - TOP - TILE / 2 + 1) / TILE);
+      ? Math.floor((ny - HUD_H + TILE / 2 - 1) / TILE)
+      : Math.floor((ny - HUD_H - TILE / 2 + 1) / TILE);
     if (walkable(col, lr, g.mode)) { g.py = ny; }
     else { g.py = tcy; g.dy = -g.dy; g.dx = 0; g.lastTile = ''; }
   }
@@ -417,7 +417,7 @@ function moveGhostOnGrid(g, spd) {
   }
 
   g.col = constrain(Math.floor(g.px / TILE), 0, COLS - 1);
-  g.row = constrain(Math.floor((g.py - TOP) / TILE), 0, ROWS - 1);
+  g.row = constrain(Math.floor((g.py - HUD_H) / TILE), 0, ROWS - 1);
 }
 
 function chooseGhostDir(g, col, row) {
@@ -490,7 +490,7 @@ function drawMaze() {
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const t = maze[r][c];
-      const x = c * TILE, y = r * TILE + TOP;
+      const x = c * TILE, y = r * TILE + HUD_H;
 
       if (t === WALL) {
         fill(C_NAVY); noStroke();
@@ -694,39 +694,39 @@ function drawStar(x, y, r1, r2, pts) {
 function drawHUD() {
   // Donkere balk
   fill(10, 10, 10); noStroke();
-  rect(0, 0, W, TOP);
+  rect(0, 0, W, HUD_H);
 
   // VITAS logo-blok (links)
   fill(C_NAVY); noStroke();
-  rect(0, 0, 76, TOP);
+  rect(0, 0, 76, HUD_H);
   fill(C_RED);
-  rect(0, TOP - 5, 76, 5);
+  rect(0, HUD_H - 5, 76, 5);
   fill(C_ORANGE);
   textSize(20); textStyle(BOLD);
   textAlign(LEFT, CENTER);
-  text('VITAS', 7, TOP / 2 - 2);
+  text('VITAS', 7, HUD_H / 2 - 2);
   fill(C_WHITE);
   textSize(7); textStyle(NORMAL);
-  text('IT SPECIALIST', 5, TOP - 12);
+  text('IT SPECIALIST', 5, HUD_H - 12);
 
   // Score
-  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(LEFT, TOP);
+  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(LEFT, HUD_H);
   text('SCORE', 88, 6);
   fill(C_WHITE); textSize(15); textStyle(BOLD); textAlign(LEFT, CENTER);
-  text(score, 88, TOP * 0.68);
+  text(score, 88, HUD_H * 0.68);
 
   // Hi-Score
-  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(CENTER, TOP);
+  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(CENTER, HUD_H);
   text('HI-SCORE', W / 2, 6);
   fill(C_WHITE); textSize(15); textStyle(BOLD); textAlign(CENTER, CENTER);
-  text(max(score, hiScore), W / 2, TOP * 0.68);
+  text(max(score, hiScore), W / 2, HUD_H * 0.68);
 
   // Levens (Pac-Man icoontjes)
-  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(RIGHT, TOP);
+  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(RIGHT, HUD_H);
   text('LEVENS', W - 8, 6);
   for (let i = 0; i < pac.lives - 1; i++) {
     push();
-    translate(W - 16 - i * 19, TOP * 0.68);
+    translate(W - 16 - i * 19, HUD_H * 0.68);
     fill(C_ORANGE); noStroke();
     arc(0, 0, 15, 15, 0.35, TWO_PI - 0.35);
     pop();
