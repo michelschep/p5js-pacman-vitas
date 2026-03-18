@@ -710,19 +710,19 @@ function drawHUD() {
   text('IT SPECIALIST', 5, HUD_H - 12);
 
   // Score
-  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(LEFT, HUD_H);
+  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(LEFT, TOP);
   text('SCORE', 88, 6);
   fill(C_WHITE); textSize(15); textStyle(BOLD); textAlign(LEFT, CENTER);
   text(score, 88, HUD_H * 0.68);
 
   // Hi-Score
-  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(CENTER, HUD_H);
+  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(CENTER, TOP);
   text('HI-SCORE', W / 2, 6);
   fill(C_WHITE); textSize(15); textStyle(BOLD); textAlign(CENTER, CENTER);
   text(max(score, hiScore), W / 2, HUD_H * 0.68);
 
   // Levens (Pac-Man icoontjes)
-  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(RIGHT, HUD_H);
+  fill(C_ORANGE); textSize(10); textStyle(NORMAL); textAlign(RIGHT, TOP);
   text('LEVENS', W - 8, 6);
   for (let i = 0; i < pac.lives - 1; i++) {
     push();
